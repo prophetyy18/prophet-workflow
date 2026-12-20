@@ -23,7 +23,20 @@ class TestWorktreeWithoutSpec(unittest.TestCase):
         self.repo = Path(self.tmp.name)
         subprocess.run(["git", "init", "-q"], cwd=self.repo, check=True)
         subprocess.run(
-            ["git", "commit", "-q", "--allow-empty", "-m", "init"], cwd=self.repo, check=True
+            [
+                "git",
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "init",
+            ],
+            cwd=self.repo,
+            check=True,
         )
 
     def tearDown(self) -> None:

@@ -1,0 +1,4 @@
+interface:
+  display_name: "调整方案"
+  short_description: "出现反证或需求变化时，评估半成品去留、修订计划并指出需要复验的地方"
+  default_prompt: "用 $change-plan 核对新证据对当前任务的影响，保留已有成果并提议下一步。"

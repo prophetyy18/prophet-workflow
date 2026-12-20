@@ -1,0 +1,4 @@
+interface:
+  display_name: "跟踪与接续 Goal"
+  short_description: "保存任务检查点、按证据验收，支持暂停、换会话恢复与查看项目进度"
+  default_prompt: "用 $manage-goal 恢复当前工作区上次记录的目标，核对现场后接着做。"

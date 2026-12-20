@@ -1,0 +1,10 @@
+{
+  "name": "goal-tools-local",
+  "interface": {"displayName": "本地开发工具"},
+  "plugins": [{
+    "name": "goal-workflow",
+    "source": {"source": "local", "path": "./plugins/goal-workflow"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}

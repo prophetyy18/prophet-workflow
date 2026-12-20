@@ -1,5 +1,10 @@
 # prophet-workflow
 
+**Using Codex?** Start with the [five conversational skills](codex/README.md)
+for goals, review, side ideas, course changes and session handoffs.
+The optional local notebook lives outside your project. The verification
+loop and CLI below work independently. See [如何选择工作流](docs/codex-guide.md).
+
 A loop for AI-assisted development, built around one question:
 
 > **What can you run, look at, and judge right now?**

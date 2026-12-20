@@ -1,0 +1,4 @@
+interface:
+  display_name: "撰写 Goal"
+  short_description: "把自然语言需求整理成可验证的 Codex 目标或 Linear 工单，保留硬约束"
+  default_prompt: "用 $write-goal 把我的想法整理成能验收的目标，区分结果和候选方案。"
