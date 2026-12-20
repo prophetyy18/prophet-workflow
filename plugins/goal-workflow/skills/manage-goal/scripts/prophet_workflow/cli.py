@@ -19,6 +19,14 @@ def main(argv: list[str] | None = None) -> int:
             return int(args.fn(args))
         print(records.dump(records.run_action(args)))
         return 0
-    except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as exc:
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        IndexError,
+        OSError,
+        sqlite3.Error,
+        subprocess.SubprocessError,
+    ) as exc:
         print(records.dump({"error": str(exc)}), file=sys.stderr)
         return 1

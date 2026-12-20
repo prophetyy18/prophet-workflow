@@ -1,6 +1,6 @@
 {
   "name": "goal-workflow",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "自然语言撰写与审查开发目标，暂存想法，修订计划并按验证证据接续任务。",
   "skills": "./skills/",
   "interface": {

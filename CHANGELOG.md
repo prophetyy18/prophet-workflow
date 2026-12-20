@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.0
+
+- Per-repository Linear opt-in through Codex MCP. Sync started work, ideas, checkpoints, plan changes and verified completion.
+- Queue failed updates locally, check for remote changes and verify writes. Support local-only records and read-only remote discovery.
+
 ## 3.0.0
 
 - Unified Codex skills and the Python CLI. Five short, optional entry points share local records and verification tools.

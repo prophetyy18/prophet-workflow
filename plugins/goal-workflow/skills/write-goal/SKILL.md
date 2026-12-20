@@ -7,4 +7,4 @@ description: 从需求、故障或想法起草可验收的开发目标或工单�
 
 把最便宜的反证检查写进目标。出现反证、重复无进展或更低风险路径时可据证换实现，改变目标或放宽验收由用户决定。交稿前排除一种可能的假通过。
 
-仅拟稿不执行。需要跟踪或激活时用 [manage-goal](../manage-goal/SKILL.md)，工单写入按 [Linear](../manage-goal/references/linear.md)。
+仅拟稿不执行。明确开工、跟踪或激活时用 [manage-goal](../manage-goal/SKILL.md)，工单写入按 [Linear](../manage-goal/references/linear.md)。

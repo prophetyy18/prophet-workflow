@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local goal cards and idea inbox. JSON in/out, no network, no shell execution."""
+"""Local goal cards, idea inbox and opt-in Linear delivery."""
 
 from __future__ import annotations
 
@@ -482,8 +482,22 @@ def run(
 
 
 def add_commands(sub: argparse._SubParsersAction[Any]) -> None:
+    from .linear import COMMANDS
+
+    for action in COMMANDS:
+        parser = sub.add_parser(action)
+        if action == "linear-session":
+            parser.add_argument("target", help="pending G or I id with version")
+        if action == "linear-sync":
+            parser.add_argument("target", help="pending G or I id")
+            parser.add_argument("--issue", help="reviewed issue identifier")
+            parser.add_argument("--reviewed-at", help="exact Linear updatedAt just reviewed")
     for action in ("lint",) + READ + WRITE:
         parser = sub.add_parser(action)
+        if action in WRITE:
+            parser.add_argument(
+                "--local", action="store_true", help="keep this record local permanently"
+            )
         if action in ("brief", "status", "history"):
             parser.add_argument("target", nargs="?")
         elif action in WRITE and action not in ("start", "capture"):
@@ -495,16 +509,50 @@ def add_commands(sub: argparse._SubParsersAction[Any]) -> None:
 
 
 def run_action(args: argparse.Namespace) -> Any:
+    from . import linear
+
     action = args.action
-    data = {} if action in NO_INPUT else json.loads(sys.stdin.read())
+    data = (
+        json.loads(sys.stdin.read())
+        if action in ("linear-bind", "linear-session", "lint")
+        or (action in WRITE and action not in NO_INPUT)
+        else {}
+    )
     if action == "lint":
         return lint(contract(data))
     os.umask(0o077)
     root, common, is_git = workspace()
     path = store_path(common)
-    with closing(db_open(path, action in READ)) as db, db:
-        db.execute("BEGIN IMMEDIATE" if action in WRITE else "BEGIN")
-        return run(
+    reading = action in READ or action in ("linear-open", "linear-status")
+    with closing(db_open(path, reading)) as db, db:
+        if not reading:
+            db.executescript(linear.SCHEMA)
+        if action == "linear-session":
+            require(
+                "@" in args.target and args.target.partition("@")[2].isdigit(), "请传入带版本的 ref"
+            )
+            require(isinstance(data, dict), "会话输入需为 JSON 对象")
+            return linear.sync(db, root, args.target, session=data)
+        if action == "linear-sync":
+            return linear.sync(db, root, args.target, args.issue, args.reviewed_at)
+        db.execute("BEGIN" if reading else "BEGIN IMMEDIATE")
+        if action == "linear-bind":
+            require(is_git, "仅支持绑定 Git 仓库")
+            return linear.bind(db, data)
+        if action == "linear-off":
+            config = linear.config(db)
+            if config:
+                config["enabled"] = False
+                db.execute("UPDATE linear_config SET config=?", (dump(config),))
+            return {"enabled": False}
+        if action == "linear-status":
+            binding = linear.status(db, str(root))
+            if binding.get("pending_keys"):
+                binding["outbox"] = [linear.pending_info(db, k) for k in binding["pending_keys"]]
+            return binding
+        if action == "linear-open":
+            return linear.opened(db, str(root))
+        result = run(
             db,
             root,
             is_git,
@@ -514,3 +562,31 @@ def run_action(args: argparse.Namespace) -> Any:
             getattr(args, "limit", 10),
             getattr(args, "all", False),
         )
+        if isinstance(result, dict):
+            if action in ("brief", "status"):
+                info = linear.status(db, str(root), result.get("ref", "").split("@")[0])
+                if info["enabled"]:
+                    result["linear"] = info
+            if action in WRITE:
+                key = linear.enqueue(db, str(root), action, result, args.local)
+                if key:
+                    db.commit()
+                    try:
+                        result["linear"] = linear.sync(db, root, key)
+                    except (
+                        ValueError,
+                        OSError,
+                        sqlite3.Error,
+                        KeyError,
+                        TypeError,
+                        IndexError,
+                        subprocess.SubprocessError,
+                    ) as exc:
+                        db.rollback()
+                        result["linear"] = {
+                            "state": "pending",
+                            "key": key,
+                            **linear.pending_info(db, key),
+                            "reason": str(exc)[:200],
+                        }
+        return result

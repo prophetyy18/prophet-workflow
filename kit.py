@@ -73,7 +73,15 @@ def inspect():
     expected += [
         *(
             BASE / SKILLS / "manage-goal/scripts/prophet_workflow" / name
-            for name in ["__init__.py", "__main__.py", "cli.py", "verify.py", "records.py"]
+            for name in [
+                "__init__.py",
+                "__main__.py",
+                "cli.py",
+                "linear.py",
+                "mcp.py",
+                "verify.py",
+                "records.py",
+            ]
         ),
         BASE / SKILLS / "manage-goal/scripts/goals.py",
         BASE / SKILLS / "manage-goal/references/local.md",
@@ -97,6 +105,7 @@ def pack(output):
             "routing.md",
             "kit.py",
             "tests/test_workflow.py",
+            "tests/test_linear.py",
             "tests/test_prophet.py",
             "tests/test_worktree.py",
             "tests/test_hypothesis.py",
