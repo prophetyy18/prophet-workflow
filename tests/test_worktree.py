@@ -7,14 +7,11 @@ create a worktree in that order blocks a cheap, useful action on a technicality.
 from __future__ import annotations
 
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from tools.prophet.__main__ import main  # noqa: E402
+from prophet_workflow.cli import main  # noqa: E402
 
 
 class TestWorktreeWithoutSpec(unittest.TestCase):

@@ -1,0 +1,17 @@
+{
+  "name": "goal-workflow",
+  "version": "3.0.0",
+  "description": "自然语言撰写与审查开发目标，暂存想法，修订计划并按验证证据接续任务。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Prophet Workflow",
+    "shortDescription": "写目标、查验收、记想法、换方案和接续工作",
+    "longDescription": "自然语言管理开发目标与想法。按需使用本机交接记录、增量回归检查和工作树隔离。",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "把这个需求整理成能验收的目标，先别开始。",
+      "记一下，下次再做批量导出。",
+      "接着上次的任务做，先核对进度。"
+    ]
+  }
+}

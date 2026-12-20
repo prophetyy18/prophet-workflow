@@ -34,7 +34,6 @@ jobs:
       - name: Test
         run: |
           python -m pytest
-          python -B -m unittest discover -s codex/tests
 
       - name: Ruff
         run: |

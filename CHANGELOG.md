@@ -1,31 +1,11 @@
 # Changelog
 
-All notable changes to this template are recorded here. The format follows
-[Keep a Changelog](https://keepachangelog.com/) and the project adheres to
-[Semantic Versioning](https://semver.org/).
+## 3.0.0
 
-## Versioning policy
-
-v2 has no state machine, no schema, and no configuration seam, so the historical
-version policy no longer applies. What matters now is only: **do the agent
-prompts and the helper's behaviour change in a way a consuming project would
-notice?**
-
-- **MAJOR** — the loop's shape changes, an agent's method changes materially,
-  or the helper's commands change incompatibly.
-- **MINOR** — a new agent, a new helper command, a new finding format parsed.
-- **PATCH** — fixes and documentation.
-
-## Compatibility
-
-| Template | Consumer upgrade |
-|---|---|
-| 2.x | Copy `.claude/agents/*.md` and `tools/prophet/` over the project. `.prophet/spec.md`, `LOG.md`, and `DECISIONS.md` are untouched. |
-| 1.x | Not compatible. v1 is a different artifact: see `docs/why-v2.md` for what was removed and why. Migrating means adopting the loop and, if you have numbered task contracts, deciding what to keep as history and what to re-plan. |
-
-## Unreleased
-
-Nothing yet.
+- Unified Codex skills and the Python CLI. Five short, optional entry points share local records and verification tools.
+- Added compact handoffs, idea capture, evidence checks and regression detection for unusable checks and changed command lists.
+- Removed fixed Claude roles, round templates and init. Status reads local task data. Existing project specifications stay readable with check.
+- Kept the Goal Workflow 1.x storage layout and installer identifiers. See README.md for upgrade instructions.
 
 ## 2.0.0
 

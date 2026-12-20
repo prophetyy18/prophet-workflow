@@ -4,12 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "prophet-workflow"
-version = "2.0.0"
+version = "3.0.0"
 description = "A verification-driven development loop for AI-assisted software projects."
 readme = "README.md"
 requires-python = ">=3.10"
-# No runtime dependencies. The helper uses only the standard library; v2's
-# point is that the workflow is prompts and a convention, not machinery.
 dependencies = []
 
 [project.optional-dependencies]
@@ -20,13 +18,14 @@ dev = [
 ]
 
 [project.scripts]
-prophet = "tools.prophet.__main__:main"
+prophet = "prophet_workflow.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["tools"]
+packages = ["plugins/goal-workflow/skills/manage-goal/scripts/prophet_workflow"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
+pythonpath = ["plugins/goal-workflow/skills/manage-goal/scripts"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-config", "--strict-markers"]
 
@@ -43,4 +42,5 @@ ignore = ["E501"]
 python_version = "3.10"
 strict = true
 warn_unused_configs = true
-files = ["tools", "tests"]
+mypy_path = "plugins/goal-workflow/skills/manage-goal/scripts"
+files = ["plugins/goal-workflow/skills/manage-goal/scripts/prophet_workflow", "tests/test_hypothesis.py", "tests/test_prophet.py", "tests/test_worktree.py"]

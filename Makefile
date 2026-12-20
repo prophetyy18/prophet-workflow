@@ -15,7 +15,6 @@ check: test lint typecheck
 
 test:
 	python3 -m pytest
-	python3 -B -m unittest discover -s codex/tests
 
 lint:
 	python3 -m ruff check .

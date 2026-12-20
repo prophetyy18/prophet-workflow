@@ -7,13 +7,9 @@ workflow. As prose in a prompt it decays; as a check it does not. If
 
 from __future__ import annotations
 
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from tools.prophet.__main__ import _slot_values, _vague_hits, check_spec  # noqa: E402
+from prophet_workflow.verify import _slot_values, _vague_hits, check_spec  # noqa: E402
 
 GOOD = """# Current hypothesis
 

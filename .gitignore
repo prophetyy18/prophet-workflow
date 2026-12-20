@@ -25,7 +25,6 @@ dist/
 .vscode/
 
 # Workflow runtime state and per-slice worktrees.
-# `.prophet/` is NOT ignored: spec.md / LOG.md / DECISIONS.md are the
-# project's thinking and belong in version control.
 .prophet/baseline.json
 .prophet-worktrees/
+*.sqlite3*

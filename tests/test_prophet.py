@@ -13,9 +13,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from tools.prophet.__main__ import (  # noqa: E402
+from prophet_workflow.verify import (  # noqa: E402
     _current_hypothesis,
     _finding_lines,
     _looks_unrunnable,
@@ -163,7 +161,10 @@ class TestBaselineEndToEnd(unittest.TestCase):
 
         self.tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self.tmp.name)
-        self.tool = Path(__file__).resolve().parent.parent
+        self.tool = (
+            Path(__file__).resolve().parent.parent
+            / "plugins/goal-workflow/skills/manage-goal/scripts"
+        )
         (self.repo / "src").mkdir()
         (self.repo / "src" / "bad.py").write_text("import os\n", encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=self.repo, check=True)
@@ -174,7 +175,7 @@ class TestBaselineEndToEnd(unittest.TestCase):
     def _prophet(self, *args: str) -> subprocess.CompletedProcess[str]:
         env = {"PYTHONPATH": str(self.tool), "PATH": "/usr/bin:/bin:/usr/local/bin"}
         return subprocess.run(
-            [sys.executable, "-m", "tools.prophet", *args],
+            [sys.executable, "-m", "prophet_workflow", *args],
             cwd=self.repo,
             capture_output=True,
             text=True,
@@ -194,6 +195,34 @@ class TestBaselineEndToEnd(unittest.TestCase):
             (self.repo / ".prophet" / "baseline.json").exists(),
             "baseline.json must not be written when a gate is unreadable",
         )
+
+    def test_crash_is_not_an_improvement(self) -> None:
+        cfg = self.repo / ".prophet"
+        cfg.mkdir()
+        (cfg / "gates.txt").write_text("bash gate.sh\n")
+        gate = self.repo / "gate.sh"
+        gate.write_text("echo 'error: legacy'; exit 1\n")
+        self.assertNotEqual(self._prophet("gates").returncode, 0)
+        self.assertEqual(self._prophet("baseline").returncode, 0)
+        self.assertEqual(self._prophet("gates").returncode, 0)
+        old = (cfg / "baseline.json").read_bytes()
+        gate.write_text("exit 2\n")
+        self.assertNotEqual(self._prophet("gates").returncode, 0)
+        self.assertNotEqual(self._prophet("baseline").returncode, 0)
+        self.assertEqual((cfg / "baseline.json").read_bytes(), old)
+
+    def test_empty_changed_and_corrupt_baseline_fail(self) -> None:
+        cfg = self.repo / ".prophet"
+        cfg.mkdir()
+        commands = cfg / "gates.txt"
+        commands.write_text("# no tests\n")
+        self.assertNotEqual(self._prophet("gates").returncode, 0)
+        commands.write_text("true\n")
+        self.assertEqual(self._prophet("baseline").returncode, 0)
+        commands.write_text("echo changed\n")
+        self.assertNotEqual(self._prophet("gates").returncode, 0)
+        (cfg / "baseline.json").write_text("{")
+        self.assertNotEqual(self._prophet("gates").returncode, 0)
 
     def test_gate_regression_is_detected(self) -> None:
         """A new finding must be reported as a regression."""
